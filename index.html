@@ -1,0 +1,2124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Equipe de Louvor</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            padding: 20px;
+            background-image: linear-gradient(120deg, #fdfbfb 0%, #ebedee 100%);
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: #4a6fa5;
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .tab:hover {
+            background-color: #f0f7ff;
+        }
+        
+        .tab.active {
+            background-color: #e3f2fd;
+            border-bottom: 3px solid #4a6fa5;
+            color: #4a6fa5;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .form-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .preview-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        .teams-section {
+            width: 100%;
+            background-color: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+        
+        h2 {
+            color: #4a6fa5;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h2 i {
+            font-size: 1.3rem;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus {
+            outline: none;
+            border-color: #4a6fa5;
+        }
+        
+        .date-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .btn {
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            padding: 14px 25px;
+            font-size: 1.1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            background-color: #3a5a8a;
+        }
+        
+        .btn-export {
+            background-color: #2e7d32;
+        }
+        
+        .btn-export:hover {
+            background-color: #1b5e20;
+        }
+        
+        .btn-clear {
+            background-color: #d32f2f;
+        }
+        
+        .btn-clear:hover {
+            background-color: #b71c1c;
+        }
+        
+        .btn-share {
+            background-color: #7b1fa2;
+        }
+        
+        .btn-share:hover {
+            background-color: #6a1b9a;
+        }
+        
+        .btn-save {
+            background-color: #0288d1;
+        }
+        
+        .btn-save:hover {
+            background-color: #0277bd;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .team-preview {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            min-height: 300px;
+        }
+        
+        .team-member {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-left: 4px solid #4a6fa5;
+        }
+        
+        .member-role {
+            font-weight: 600;
+            color: #4a6fa5;
+            margin-bottom: 5px;
+        }
+        
+        .member-name {
+            font-size: 1.1rem;
+            margin-bottom: 3px;
+        }
+        
+        .dates-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .date-card {
+            background-color: #e8f5e9;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            border-top: 4px solid #2e7d32;
+        }
+        
+        .date-card.rehearsal {
+            background-color: #e3f2fd;
+            border-top-color: #1565c0;
+        }
+        
+        .date-card.cult {
+            background-color: #fff3e0;
+            border-top-color: #ef6c00;
+        }
+        
+        .date-card h4 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+        
+        .date-card p {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2e7d32;
+        }
+        
+        .date-card.rehearsal p {
+            color: #1565c0;
+        }
+        
+        .date-card.cult p {
+            color: #ef6c00;
+        }
+        
+        .rules-section {
+            background-color: #fff3cd;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .rules-section h3 {
+            color: #856404;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .rules-list {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .rule-item {
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 12px;
+            border-radius: 5px;
+            font-size: 0.95rem;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .cult-type {
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #f0f7ff;
+            border-radius: 5px;
+            border-left: 4px solid #4a6fa5;
+        }
+        
+        .cult-type label {
+            font-weight: 600;
+            color: #4a6fa5;
+            margin-bottom: 5px;
+        }
+        
+        .cult-type select {
+            background-color: white;
+        }
+        
+        /* Estilos para a lista de equipes salvas */
+        .teams-list {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .team-card {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-left: 5px solid #4a6fa5;
+            transition: transform 0.3s;
+        }
+        
+        .team-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .team-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .team-card-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #4a6fa5;
+        }
+        
+        .team-card-date {
+            font-size: 0.9rem;
+            color: #666;
+            background-color: #f0f7ff;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+        
+        .team-card-members {
+            margin-bottom: 15px;
+        }
+        
+        .team-card-member {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .team-card-role {
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .team-card-name {
+            color: #333;
+        }
+        
+        .team-card-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .action-btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            border: none;
+            color: white;
+        }
+        
+        .action-btn.pdf {
+            background-color: #2e7d32;
+        }
+        
+        .action-btn.delete {
+            background-color: #d32f2f;
+        }
+        
+        .action-btn.load {
+            background-color: #0288d1;
+        }
+        
+        .share-section {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 30px;
+        }
+        
+        .share-link-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .share-link {
+            flex: 1;
+            padding: 12px;
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: monospace;
+            word-break: break-all;
+        }
+        
+        .copy-btn {
+            padding: 12px 20px;
+            background-color: #4a6fa5;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .share-instructions {
+            margin-top: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .empty-teams {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .empty-teams i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ddd;
+        }
+        
+        .month-selector {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .month-selector label {
+            margin-bottom: 0;
+            white-space: nowrap;
+        }
+        
+        /* Estilos para os campos de data dos cultos */
+        .cult-dates-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #4a6fa5;
+        }
+        
+        .cult-dates-section h4 {
+            color: #4a6fa5;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .cult-dates-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        @media (max-width: 768px) {
+            .date-inputs, .dates-info, .rules-list, .cult-dates-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .content {
+                flex-direction: column;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .team-card-actions {
+                flex-direction: column;
+            }
+            
+            .share-link-container {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-music"></i> Sistema de Equipe de Louvor</h1>
+            <p>Gerencie sua equipe de louvor, salve equipes do mês e compartilhe com o grupo</p>
+        </header>
+        
+        <div class="rules-section">
+            <h3><i class="fas fa-exclamation-circle"></i> Regras de Ensaios e Cultos</h3>
+            <div class="rules-list">
+                <div class="rule-item">Quem ensaia na <strong>terça às 19h</strong> toca na <strong>sexta e no domingo de manhã</strong></div>
+                <div class="rule-item">Quem ensaia no <strong>sábado às 16h</strong> toca no <strong>domingo à tarde e noite e na quarta à noite</strong></div>
+            </div>
+        </div>
+        
+        <div class="tabs">
+            <div class="tab active" data-tab="create">Criar Equipe</div>
+            <div class="tab" data-tab="teams">Equipes do Mês</div>
+            <div class="tab" data-tab="share">Compartilhar</div>
+        </div>
+        
+        <!-- TAB 1: Criar Equipe -->
+        <div class="tab-content active" id="create-tab">
+            <div class="content">
+                <section class="form-section">
+                    <h2><i class="fas fa-edit"></i> Cadastro da Equipe</h2>
+                    
+                    <div class="form-group">
+                        <label for="teamName">Nome da Equipe (opcional)</label>
+                        <input type="text" id="teamName" placeholder="Ex: Equipe 1 - Janeiro">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="leader">Líder da Equipe *</label>
+                        <input type="text" id="leader" placeholder="Nome do líder" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guitarist">Guitarrista *</label>
+                        <input type="text" id="guitarist" placeholder="Nome do guitarrista" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="violinist">Violonista *</label>
+                        <input type="text" id="violinist" placeholder="Nome do violonista" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="keyboardist">Tecladista *</label>
+                        <input type="text" id="keyboardist" placeholder="Nome do tecladista" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="bassist">Baixista *</label>
+                        <input type="text" id="bassist" placeholder="Nome do baixista" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="drummer">Baterista *</label>
+                        <input type="text" id="drummer" placeholder="Nome do baterista" required>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: #4a6fa5;">Cantores (3)</h3>
+                    
+                    <div class="form-group">
+                        <label for="singer1">Cantor(a) 1 *</label>
+                        <input type="text" id="singer1" placeholder="Nome do primeiro cantor" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="singer2">Cantor(a) 2 *</label>
+                        <input type="text" id="singer2" placeholder="Nome do segundo cantor" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="singer3">Cantor(a) 3 *</label>
+                        <input type="text" id="singer3" placeholder="Nome do terceiro cantor" required>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; color: #4a6fa5;">Datas</h3>
+                    
+                    <div class="date-inputs">
+                        <div class="form-group">
+                            <label for="rehearsalDay">Dia do Ensaio *</label>
+                            <select id="rehearsalDay" required>
+                                <option value="">Selecione o dia</option>
+                                <option value="terça">Terça-feira</option>
+                                <option value="sábado">Sábado</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="rehearsalTime">Horário do Ensaio *</label>
+                            <select id="rehearsalTime" required>
+                                <option value="">Selecione o horário</option>
+                                <option value="19:00">19:00 (para terça)</option>
+                                <option value="16:00">16:00 (para sábado)</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="cultDate">Data do Culto *</label>
+                        <input type="date" id="cultDate" required>
+                    </div>
+                    
+                    <!-- SEÇÃO PARA DEFINIR OS DIAS DOS CULTOS MANUALMENTE -->
+                    <div class="cult-dates-section" id="cultDatesSection">
+                        <h4><i class="fas fa-calendar-day"></i> Dias dos Cultos (Você define)</h4>
+                        <div class="cult-dates-grid" id="cultDatesGrid">
+                            <!-- Os campos serão adicionados dinamicamente aqui -->
+                        </div>
+                    </div>
+                    
+                    <div class="buttons">
+                        <button class="btn btn-save" id="saveBtn">
+                            <i class="fas fa-save"></i> Salvar Equipe
+                        </button>
+                        <button class="btn btn-generate" id="generateBtn">
+                            <i class="fas fa-users"></i> Visualizar
+                        </button>
+                        <button class="btn btn-clear" id="clearBtn">
+                            <i class="fas fa-trash-alt"></i> Limpar
+                        </button>
+                    </div>
+                </section>
+                
+                <section class="preview-section">
+                    <h2><i class="fas fa-eye"></i> Visualização da Equipe</h2>
+                    
+                    <div class="team-preview" id="teamPreview">
+                        <p style="text-align: center; color: #999; padding: 50px 0;">
+                            <i class="fas fa-music fa-3x" style="margin-bottom: 15px;"></i><br>
+                            Preencha os dados da equipe ao lado para visualizar aqui
+                        </p>
+                    </div>
+                    
+                    <div class="dates-info" id="datesPreview">
+                        <!-- As datas serão inseridas aqui dinamicamente -->
+                    </div>
+                    
+                    <div class="buttons">
+                        <button class="btn btn-export" id="exportBtn">
+                            <i class="fas fa-file-pdf"></i> Exportar para PDF
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </div>
+        
+        <!-- TAB 2: Equipes do Mês -->
+        <div class="tab-content" id="teams-tab">
+            <div class="teams-section">
+                <h2><i class="fas fa-calendar-alt"></i> Equipes do Mês</h2>
+                
+                <div class="month-selector">
+                    <label for="monthFilter">Filtrar por mês:</label>
+                    <select id="monthFilter">
+                        <option value="all">Todos os meses</option>
+                        <option value="0">Janeiro</option>
+                        <option value="1">Fevereiro</option>
+                        <option value="2">Março</option>
+                        <option value="3">Abril</option>
+                        <option value="4">Maio</option>
+                        <option value="5">Junho</option>
+                        <option value="6">Julho</option>
+                        <option value="7">Agosto</option>
+                        <option value="8">Setembro</option>
+                        <option value="9">Outubro</option>
+                        <option value="10">Novembro</option>
+                        <option value="11">Dezembro</option>
+                    </select>
+                    
+                    <div style="margin-left: auto;">
+                        <button class="btn btn-export" id="exportAllBtn">
+                            <i class="fas fa-file-pdf"></i> Exportar Todas
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="teamsList">
+                    <!-- As equipes salvas serão exibidas aqui -->
+                    <div class="empty-teams">
+                        <i class="fas fa-users-slash"></i>
+                        <h3>Nenhuma equipe salva ainda</h3>
+                        <p>Volte para a aba "Criar Equipe" para adicionar sua primeira equipe</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- TAB 3: Compartilhar -->
+        <div class="tab-content" id="share-tab">
+            <div class="teams-section">
+                <h2><i class="fas fa-share-alt"></i> Compartilhar Equipes</h2>
+                
+                <div class="share-section">
+                    <h3><i class="fas fa-link"></i> Link de Compartilhamento</h3>
+                    <p>Gere um link para compartilhar todas as equipes do mês selecionado com o grupo de louvor:</p>
+                    
+                    <div class="month-selector">
+                        <label for="shareMonth">Mês para compartilhar:</label>
+                        <select id="shareMonth">
+                            <option value="0">Janeiro</option>
+                            <option value="1">Fevereiro</option>
+                            <option value="2">Março</option>
+                            <option value="3">Abril</option>
+                            <option value="4">Maio</option>
+                            <option value="5">Junho</option>
+                            <option value="6">Julho</option>
+                            <option value="7">Agosto</option>
+                            <option value="8">Setembro</option>
+                            <option value="9">Outubro</option>
+                            <option value="10">Novembro</option>
+                            <option value="11">Dezembro</option>
+                        </select>
+                        
+                        <div>
+                            <button class="btn btn-share" id="generateShareLink">
+                                <i class="fas fa-link"></i> Gerar Link
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="shareLinkContainer" style="display: none;">
+                        <div class="share-link-container">
+                            <input type="text" id="shareLink" readonly class="share-link" placeholder="O link aparecerá aqui...">
+                            <button class="copy-btn" id="copyLinkBtn">
+                                <i class="fas fa-copy"></i> Copiar
+                            </button>
+                        </div>
+                        
+                        <div class="share-instructions">
+                            <p><strong>Como usar:</strong></p>
+                            <ol>
+                                <li>Copie o link acima</li>
+                                <li>Envie no grupo de WhatsApp/Telegram do louvor</li>
+                                <li>Cada pessoa poderá visualizar todas as equipes do mês selecionado</li>
+                                <li>Eles também poderão baixar PDFs individuais</li>
+                            </ol>
+                            <p><i class="fas fa-info-circle"></i> O link é válido por 30 dias a partir da criação.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="share-section" style="margin-top: 30px;">
+                    <h3><i class="fas fa-qrcode"></i> Compartilhar via QR Code</h3>
+                    <p>Gere um QR Code para facilitar o compartilhamento:</p>
+                    
+                    <div id="qrcodeContainer" style="display: none; text-align: center; margin-top: 20px;">
+                        <canvas id="qrcodeCanvas"></canvas>
+                        <p style="margin-top: 15px; color: #666;">Escaneie este QR Code com o celular para acessar as equipes</p>
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 20px;">
+                        <button class="btn btn-share" id="generateQRCodeBtn" style="display: none;">
+                            <i class="fas fa-qrcode"></i> Gerar QR Code
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Sistema de Gerenciamento de Equipe de Louvor &copy; 2023 | Salve, gerencie e compartilhe equipes do mês inteiro</p>
+        </footer>
+    </div>
+
+    <!-- QR Code Library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode/1.5.3/qrcode.min.js"></script>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elementos do formulário
+            const teamNameInput = document.getElementById('teamName');
+            const leaderInput = document.getElementById('leader');
+            const guitaristInput = document.getElementById('guitarist');
+            const violinistInput = document.getElementById('violinist');
+            const keyboardistInput = document.getElementById('keyboardist');
+            const bassistInput = document.getElementById('bassist');
+            const drummerInput = document.getElementById('drummer');
+            const singer1Input = document.getElementById('singer1');
+            const singer2Input = document.getElementById('singer2');
+            const singer3Input = document.getElementById('singer3');
+            const rehearsalDayInput = document.getElementById('rehearsalDay');
+            const rehearsalTimeInput = document.getElementById('rehearsalTime');
+            const cultDateInput = document.getElementById('cultDate');
+            const cultDatesGrid = document.getElementById('cultDatesGrid');
+            
+            // Botões
+            const saveBtn = document.getElementById('saveBtn');
+            const generateBtn = document.getElementById('generateBtn');
+            const clearBtn = document.getElementById('clearBtn');
+            const exportBtn = document.getElementById('exportBtn');
+            const exportAllBtn = document.getElementById('exportAllBtn');
+            const generateShareLinkBtn = document.getElementById('generateShareLink');
+            const copyLinkBtn = document.getElementById('copyLinkBtn');
+            const generateQRCodeBtn = document.getElementById('generateQRCodeBtn');
+            
+            // Elementos de visualização
+            const teamPreview = document.getElementById('teamPreview');
+            const datesPreview = document.getElementById('datesPreview');
+            
+            // Elementos das abas
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            // Elementos da lista de equipes
+            const teamsList = document.getElementById('teamsList');
+            const monthFilter = document.getElementById('monthFilter');
+            
+            // Elementos do compartilhamento
+            const shareMonth = document.getElementById('shareMonth');
+            const shareLinkContainer = document.getElementById('shareLinkContainer');
+            const shareLink = document.getElementById('shareLink');
+            const qrcodeContainer = document.getElementById('qrcodeContainer');
+            
+            // Variáveis globais
+            let savedTeams = JSON.parse(localStorage.getItem('worshipTeams')) || [];
+            let currentMonth = new Date().getMonth();
+            let shareLinkData = null;
+            let cultDatesFields = [];
+            
+            // Configurar a data mínima como hoje para o culto
+            const today = new Date().toISOString().split('T')[0];
+            cultDateInput.min = today;
+            
+            // Definir a data inicial como o próximo domingo
+            setNextSundayAsDefault();
+            
+            // Definir o mês atual nos seletores
+            monthFilter.value = currentMonth;
+            shareMonth.value = currentMonth;
+            
+            // Configurar abas
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Remover classe active de todas as abas
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    // Adicionar classe active à aba clicada
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                    
+                    // Se for a aba de equipes, carregar a lista
+                    if (tabId === 'teams') {
+                        loadTeamsList();
+                    }
+                });
+            });
+            
+            // Função para definir o próximo domingo como data padrão
+            function setNextSundayAsDefault() {
+                const today = new Date();
+                const nextSunday = new Date(today);
+                
+                // Encontrar o próximo domingo
+                const daysUntilSunday = 7 - today.getDay();
+                nextSunday.setDate(today.getDate() + (daysUntilSunday === 0 ? 7 : daysUntilSunday));
+                
+                // Formatar para YYYY-MM-DD
+                const year = nextSunday.getFullYear();
+                const month = String(nextSunday.getMonth() + 1).padStart(2, '0');
+                const day = String(nextSunday.getDate()).padStart(2, '0');
+                
+                cultDateInput.value = `${year}-${month}-${day}`;
+            }
+            
+            // Função para parsear data sem problemas de fuso horário
+            function parseDateWithoutTimezone(dateString) {
+                const [year, month, day] = dateString.split('-').map(Number);
+                // Criar data no horário local (meia-noite)
+                return new Date(year, month - 1, day);
+            }
+            
+            // Função para atualizar os campos de datas dos cultos
+            function updateCultDatesFields() {
+                const rehearsalDay = rehearsalDayInput.value;
+                const rehearsalTime = rehearsalTimeInput.value;
+                
+                // Limpar campos existentes
+                cultDatesGrid.innerHTML = '';
+                cultDatesFields = [];
+                
+                // Verificar qual regra se aplica
+                if (rehearsalDay === 'terça' && rehearsalTime === '19:00') {
+                    // Terça às 19h → Cultos: Sexta e Domingo de manhã
+                    createCultDateField('Sexta-feira (Culto)', 'sexta');
+                    createCultDateField('Domingo (Manhã)', 'domingo-manha');
+                } else if (rehearsalDay === 'sábado' && rehearsalTime === '16:00') {
+                    // Sábado às 16h → Cultos: Domingo tarde, Domingo noite e Quarta noite
+                    createCultDateField('Domingo (Tarde)', 'domingo-tarde');
+                    createCultDateField('Domingo (Noite)', 'domingo-noite');
+                    createCultDateField('Quarta-feira (Noite)', 'quarta');
+                } else {
+                    // Caso padrão (quando não há seleção válida)
+                    cultDatesGrid.innerHTML = `
+                        <div style="grid-column: 1 / -1; text-align: center; padding: 20px; color: #666;">
+                            <i class="fas fa-calendar-plus" style="font-size: 2rem; margin-bottom: 10px;"></i>
+                            <p>Selecione o dia e horário do ensaio para ver os cultos</p>
+                        </div>
+                    `;
+                }
+            }
+            
+            // Função para criar um campo de data de culto
+            function createCultDateField(label, type) {
+                const fieldId = `cultDate_${type}`;
+                const fieldHTML = `
+                    <div class="form-group">
+                        <label for="${fieldId}">${label} *</label>
+                        <input type="date" id="${fieldId}" class="cult-date-input" required>
+                    </div>
+                `;
+                
+                cultDatesGrid.innerHTML += fieldHTML;
+                cultDatesFields.push({
+                    id: fieldId,
+                    label: label,
+                    type: type
+                });
+                
+                // Configurar data mínima
+                const fieldElement = document.getElementById(fieldId);
+                fieldElement.min = today;
+                
+                // Se for domingo, sugerir o próximo domingo após a data do culto principal
+                if (type.includes('domingo')) {
+                    const cultDate = parseDateWithoutTimezone(cultDateInput.value);
+                    const nextSunday = getNextWeekday(cultDate, 0);
+                    fieldElement.value = formatDateForInput(nextSunday);
+                }
+                // Se for sexta, sugerir a próxima sexta após a data do culto principal
+                else if (type === 'sexta') {
+                    const cultDate = parseDateWithoutTimezone(cultDateInput.value);
+                    const nextFriday = getNextWeekday(cultDate, 5);
+                    fieldElement.value = formatDateForInput(nextFriday);
+                }
+                // Se for quarta, sugerir a próxima quarta após a data do culto principal
+                else if (type === 'quarta') {
+                    const cultDate = parseDateWithoutTimezone(cultDateInput.value);
+                    const nextWednesday = getNextWeekday(cultDate, 3);
+                    fieldElement.value = formatDateForInput(nextWednesday);
+                }
+            }
+            
+            // Função para obter o próximo dia da semana
+            function getNextWeekday(startDate, targetWeekday) {
+                // targetWeekday: 0 = Domingo, 1 = Segunda, ..., 6 = Sábado
+                const resultDate = new Date(startDate);
+                const currentWeekday = resultDate.getDay();
+                let daysToAdd = targetWeekday - currentWeekday;
+                
+                if (daysToAdd <= 0) {
+                    daysToAdd += 7;
+                }
+                
+                resultDate.setDate(resultDate.getDate() + daysToAdd);
+                return resultDate;
+            }
+            
+            // Atualizar campos quando o dia/horário do ensaio mudar
+            rehearsalDayInput.addEventListener('change', updateCultDatesFields);
+            rehearsalTimeInput.addEventListener('change', updateCultDatesFields);
+            
+            // Atualizar campos de datas dos cultos quando a data do culto principal mudar
+            cultDateInput.addEventListener('change', function() {
+                if (cultDatesFields.length === 0) return;
+                
+                // Recalcular todas as datas dos cultos baseado na nova data principal
+                cultDatesFields.forEach(field => {
+                    const fieldElement = document.getElementById(field.id);
+                    if (!fieldElement) return;
+                    
+                    const cultDate = parseDateWithoutTimezone(cultDateInput.value);
+                    
+                    if (field.type.includes('domingo')) {
+                        const nextSunday = getNextWeekday(cultDate, 0);
+                        fieldElement.value = formatDateForInput(nextSunday);
+                    } else if (field.type === 'sexta') {
+                        const nextFriday = getNextWeekday(cultDate, 5);
+                        fieldElement.value = formatDateForInput(nextFriday);
+                    } else if (field.type === 'quarta') {
+                        const nextWednesday = getNextWeekday(cultDate, 3);
+                        fieldElement.value = formatDateForInput(nextWednesday);
+                    }
+                });
+            });
+            
+            // Inicializar os campos de datas dos cultos
+            updateCultDatesFields();
+            
+            // Função para gerar visualização da equipe
+            generateBtn.addEventListener('click', function() {
+                // Validar campos obrigatórios
+                if (!validateForm()) {
+                    alert('Por favor, preencha todos os campos obrigatórios!');
+                    return;
+                }
+                
+                // Validar combinação dia/horário de ensaio
+                if (!validateRehearsalDayTime()) {
+                    alert('Combinação de dia e horário inválida! Terça-feira deve ser às 19:00 e Sábado deve ser às 16:00.');
+                    return;
+                }
+                
+                // Criar visualização da equipe
+                createTeamPreview();
+                
+                // Criar visualização das datas
+                createDatesPreview();
+            });
+            
+            // Função para salvar equipe
+            saveBtn.addEventListener('click', function() {
+                // Validar campos obrigatórios
+                if (!validateForm()) {
+                    alert('Por favor, preencha todos os campos obrigatórios para salvar!');
+                    return;
+                }
+                
+                // Validar combinação dia/horário de ensaio
+                if (!validateRehearsalDayTime()) {
+                    alert('Combinação de dia e horário inválida! Terça-feira deve ser às 19:00 e Sábado deve ser às 16:00.');
+                    return;
+                }
+                
+                // Coletar datas dos cultos
+                const cultDatesData = {};
+                cultDatesFields.forEach(field => {
+                    const fieldElement = document.getElementById(field.id);
+                    // Usar parseDateWithoutTimezone para evitar problemas
+                    const parsedDate = parseDateWithoutTimezone(fieldElement.value);
+                    cultDatesData[field.type] = {
+                        label: field.label,
+                        date: formatDateForInput(parsedDate)
+                    };
+                });
+                
+                // Criar objeto da equipe
+                const teamData = {
+                    id: Date.now(),
+                    name: teamNameInput.value || `Equipe ${formatDate(new Date())}`,
+                    date: new Date().toISOString(),
+                    cultDate: cultDateInput.value,
+                    cultMonth: new Date(parseDateWithoutTimezone(cultDateInput.value)).getMonth(),
+                    data: {
+                        leader: leaderInput.value,
+                        guitarist: guitaristInput.value,
+                        violinist: violinistInput.value,
+                        keyboardist: keyboardistInput.value,
+                        bassist: bassistInput.value,
+                        drummer: drummerInput.value,
+                        singer1: singer1Input.value,
+                        singer2: singer2Input.value,
+                        singer3: singer3Input.value,
+                        rehearsalDay: rehearsalDayInput.value,
+                        rehearsalTime: rehearsalTimeInput.value,
+                        cultDate: cultDateInput.value,
+                        cultDates: cultDatesData
+                    }
+                };
+                
+                // Adicionar à lista
+                savedTeams.push(teamData);
+                
+                // Salvar no localStorage
+                localStorage.setItem('worshipTeams', JSON.stringify(savedTeams));
+                
+                // Mostrar mensagem de sucesso
+                alert('Equipe salva com sucesso!');
+                
+                // Limpar formulário
+                clearForm();
+                
+                // Atualizar lista de equipes se estiver na aba correta
+                if (document.getElementById('teams-tab').classList.contains('active')) {
+                    loadTeamsList();
+                }
+                
+                // Ir para a aba de equipes
+                document.querySelector('[data-tab="teams"]').click();
+            });
+            
+            // Função para limpar o formulário
+            clearBtn.addEventListener('click', clearForm);
+            
+            function clearForm() {
+                teamNameInput.value = '';
+                leaderInput.value = '';
+                guitaristInput.value = '';
+                violinistInput.value = '';
+                keyboardistInput.value = '';
+                bassistInput.value = '';
+                drummerInput.value = '';
+                singer1Input.value = '';
+                singer2Input.value = '';
+                singer3Input.value = '';
+                rehearsalDayInput.value = '';
+                rehearsalTimeInput.value = '';
+                cultDateInput.value = '';
+                
+                // Restaurar data padrão
+                setNextSundayAsDefault();
+                
+                // Limpar campos de datas dos cultos
+                cultDatesFields.forEach(field => {
+                    const fieldElement = document.getElementById(field.id);
+                    if (fieldElement) fieldElement.value = '';
+                });
+                
+                teamPreview.innerHTML = `
+                    <p style="text-align: center; color: #999; padding: 50px 0;">
+                        <i class="fas fa-music fa-3x" style="margin-bottom: 15px;"></i><br>
+                        Preencha os dados da equipe para visualizar aqui
+                    </p>
+                `;
+                
+                datesPreview.innerHTML = '';
+            }
+            
+            // Função para exportar para PDF
+            exportBtn.addEventListener('click', function() {
+                // Verificar se há dados para exportar
+                if (teamPreview.innerHTML.includes('Preencha os dados')) {
+                    alert('Por favor, gere a visualização da equipe antes de exportar para PDF!');
+                    return;
+                }
+                
+                exportToPDF();
+            });
+            
+            // Função para exportar todas as equipes
+            exportAllBtn.addEventListener('click', function() {
+                if (savedTeams.length === 0) {
+                    alert('Não há equipes salvas para exportar!');
+                    return;
+                }
+                
+                exportAllTeamsToPDF();
+            });
+            
+            // Função para gerar link de compartilhamento
+            generateShareLinkBtn.addEventListener('click', function() {
+                const month = parseInt(shareMonth.value);
+                const monthName = getMonthName(month);
+                
+                // Filtrar equipes do mês selecionado
+                const monthTeams = savedTeams.filter(team => team.cultMonth === month);
+                
+                if (monthTeams.length === 0) {
+                    alert(`Não há equipes salvas para o mês de ${monthName}!`);
+                    return;
+                }
+                
+                // Criar objeto de dados para compartilhamento
+                shareLinkData = {
+                    month: month,
+                    monthName: monthName,
+                    teams: monthTeams,
+                    generatedDate: new Date().toISOString(),
+                    expires: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 dias
+                };
+                
+                // Codificar dados para URL
+                const encodedData = btoa(JSON.stringify(shareLinkData));
+                
+                // Criar URL de compartilhamento
+                const baseUrl = window.location.origin + window.location.pathname;
+                const shareUrl = `${baseUrl}?share=${encodedData}`;
+                
+                // Exibir link
+                shareLink.value = shareUrl;
+                shareLinkContainer.style.display = 'block';
+                
+                // Mostrar botão para gerar QR Code
+                generateQRCodeBtn.style.display = 'inline-flex';
+            });
+            
+            // Função para copiar link
+            copyLinkBtn.addEventListener('click', function() {
+                shareLink.select();
+                shareLink.setSelectionRange(0, 99999); // Para dispositivos móveis
+                
+                try {
+                    navigator.clipboard.writeText(shareLink.value);
+                    alert('Link copiado para a área de transferência!');
+                } catch (err) {
+                    // Fallback para navegadores antigos
+                    document.execCommand('copy');
+                    alert('Link copiado para a área de transferência!');
+                }
+            });
+            
+            // Função para gerar QR Code
+            generateQRCodeBtn.addEventListener('click', function() {
+                if (!shareLinkData) {
+                    alert('Por favor, gere um link de compartilhamento primeiro!');
+                    return;
+                }
+                
+                // Limpar canvas anterior
+                const canvas = document.getElementById('qrcodeCanvas');
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                // Gerar QR Code
+                QRCode.toCanvas(canvas, shareLink.value, {
+                    width: 200,
+                    margin: 2,
+                    color: {
+                        dark: '#4a6fa5',
+                        light: '#ffffff'
+                    }
+                }, function(error) {
+                    if (error) {
+                        console.error(error);
+                        alert('Erro ao gerar QR Code.');
+                    } else {
+                        qrcodeContainer.style.display = 'block';
+                    }
+                });
+            });
+            
+            // Função para carregar lista de equipes
+            function loadTeamsList() {
+                const filterMonth = monthFilter.value === 'all' ? null : parseInt(monthFilter.value);
+                
+                // Filtrar equipes
+                let filteredTeams = savedTeams;
+                if (filterMonth !== null) {
+                    filteredTeams = savedTeams.filter(team => team.cultMonth === filterMonth);
+                }
+                
+                // Ordenar por data do culto
+                filteredTeams.sort((a, b) => new Date(a.cultDate) - new Date(b.cultDate));
+                
+                // Atualizar lista
+                if (filteredTeams.length === 0) {
+                    const monthName = filterMonth === null ? '' : ` de ${getMonthName(filterMonth)}`;
+                    teamsList.innerHTML = `
+                        <div class="empty-teams">
+                            <i class="fas fa-users-slash"></i>
+                            <h3>Nenhuma equipe${monthName} salva ainda</h3>
+                            <p>Volte para a aba "Criar Equipe" para adicionar equipes</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let teamsHTML = '<div class="teams-list">';
+                
+                filteredTeams.forEach(team => {
+                    const cultDate = parseDateWithoutTimezone(team.data.cultDate);
+                    const formattedDate = formatDate(cultDate);
+                    
+                    teamsHTML += `
+                        <div class="team-card" data-id="${team.id}">
+                            <div class="team-card-header">
+                                <div class="team-card-title">${team.name}</div>
+                                <div class="team-card-date">${formattedDate}</div>
+                            </div>
+                            
+                            <div class="team-card-members">
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Líder:</span>
+                                    <span class="team-card-name">${team.data.leader}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Guitarrista:</span>
+                                    <span class="team-card-name">${team.data.guitarist}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Violonista:</span>
+                                    <span class="team-card-name">${team.data.violinist}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Tecladista:</span>
+                                    <span class="team-card-name">${team.data.keyboardist}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Baixista:</span>
+                                    <span class="team-card-name">${team.data.bassist}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Baterista:</span>
+                                    <span class="team-card-name">${team.data.drummer}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Cantores:</span>
+                                    <span class="team-card-name">${team.data.singer1}, ${team.data.singer2}, ${team.data.singer3}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Ensaio:</span>
+                                    <span class="team-card-name">${team.data.rehearsalDay} ${team.data.rehearsalTime}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="team-card-actions">
+                                <button class="action-btn pdf" onclick="exportTeamToPDF('${team.id}')">
+                                    <i class="fas fa-file-pdf"></i> PDF
+                                </button>
+                                <button class="action-btn load" onclick="loadTeam('${team.id}')">
+                                    <i class="fas fa-edit"></i> Editar
+                                </button>
+                                <button class="action-btn delete" onclick="deleteTeam('${team.id}')">
+                                    <i class="fas fa-trash"></i> Excluir
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                teamsHTML += '</div>';
+                teamsList.innerHTML = teamsHTML;
+            }
+            
+            // Função para validar o formulário
+            function validateForm() {
+                const requiredFields = [
+                    leaderInput, guitaristInput, violinistInput, keyboardistInput,
+                    bassistInput, drummerInput, singer1Input, singer2Input, singer3Input,
+                    rehearsalDayInput, rehearsalTimeInput, cultDateInput
+                ];
+                
+                // Verificar campos principais
+                for (let field of requiredFields) {
+                    if (!field.value.trim()) {
+                        field.focus();
+                        return false;
+                    }
+                }
+                
+                // Verificar campos de datas dos cultos
+                for (let field of cultDatesFields) {
+                    const fieldElement = document.getElementById(field.id);
+                    if (!fieldElement.value.trim()) {
+                        fieldElement.focus();
+                        alert(`Por favor, preencha a data para: ${field.label}`);
+                        return false;
+                    }
+                }
+                
+                return true;
+            }
+            
+            // Função para validar a combinação dia/horário do ensaio
+            function validateRehearsalDayTime() {
+                const day = rehearsalDayInput.value;
+                const time = rehearsalTimeInput.value;
+                
+                if (day === 'terça' && time === '19:00') return true;
+                if (day === 'sábado' && time === '16:00') return true;
+                
+                return false;
+            }
+            
+            // Função para criar a visualização da equipe
+            function createTeamPreview() {
+                const teamMembers = [
+                    { role: 'Líder da Equipe', name: leaderInput.value },
+                    { role: 'Guitarrista', name: guitaristInput.value },
+                    { role: 'Violonista', name: violinistInput.value },
+                    { role: 'Tecladista', name: keyboardistInput.value },
+                    { role: 'Baixista', name: bassistInput.value },
+                    { role: 'Baterista', name: drummerInput.value },
+                    { role: 'Cantor(a) 1', name: singer1Input.value },
+                    { role: 'Cantor(a) 2', name: singer2Input.value },
+                    { role: 'Cantor(a) 3', name: singer3Input.value }
+                ];
+                
+                let previewHTML = '';
+                
+                teamMembers.forEach(member => {
+                    previewHTML += `
+                        <div class="team-member">
+                            <div class="member-role">${member.role}</div>
+                            <div class="member-name">${member.name}</div>
+                        </div>
+                    `;
+                });
+                
+                teamPreview.innerHTML = previewHTML;
+            }
+            
+            // Função para criar a visualização das datas
+            function createDatesPreview() {
+                const rehearsalDay = rehearsalDayInput.value;
+                const rehearsalTime = rehearsalTimeInput.value;
+                const cultDate = parseDateWithoutTimezone(cultDateInput.value);
+                const cultDateFormatted = formatDate(cultDate);
+                
+                // Coletar datas dos cultos
+                const cultDates = [];
+                cultDatesFields.forEach(field => {
+                    const fieldElement = document.getElementById(field.id);
+                    const date = parseDateWithoutTimezone(fieldElement.value);
+                    cultDates.push({
+                        label: field.label,
+                        date: formatDate(date)
+                    });
+                });
+                
+                // Criar HTML para as datas
+                let datesHTML = `
+                    <div class="date-card rehearsal">
+                        <h4>Ensaio (${rehearsalDay})</h4>
+                        <p>${rehearsalTime}</p>
+                    </div>
+                `;
+                
+                // Adicionar data do culto principal
+                datesHTML += `
+                    <div class="date-card cult">
+                        <h4>Data Principal</h4>
+                        <p>${cultDateFormatted}</p>
+                    </div>
+                `;
+                
+                // Adicionar datas de culto adicionais
+                cultDates.forEach(item => {
+                    datesHTML += `
+                        <div class="date-card">
+                            <h4>${item.label}</h4>
+                            <p>${item.date}</p>
+                        </div>
+                    `;
+                });
+                
+                datesPreview.innerHTML = datesHTML;
+            }
+            
+            // Função para exportar para PDF
+            function exportToPDF() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Configurações iniciais
+                doc.setFontSize(20);
+                doc.setTextColor(74, 111, 165);
+                doc.text('Equipe de Louvor', 105, 20, { align: 'center' });
+                
+                // Adicionar nome da equipe se existir
+                if (teamNameInput.value) {
+                    doc.setFontSize(14);
+                    doc.setTextColor(100, 100, 100);
+                    doc.text(teamNameInput.value, 105, 30, { align: 'center' });
+                }
+                
+                doc.setFontSize(12);
+                doc.setTextColor(100, 100, 100);
+                
+                // Informações da equipe
+                const teamData = [
+                    ['Função', 'Nome'],
+                    ['Líder da Equipe', leaderInput.value],
+                    ['Guitarrista', guitaristInput.value],
+                    ['Violonista', violinistInput.value],
+                    ['Tecladista', keyboardistInput.value],
+                    ['Baixista', bassistInput.value],
+                    ['Baterista', drummerInput.value],
+                    ['Cantor(a) 1', singer1Input.value],
+                    ['Cantor(a) 2', singer2Input.value],
+                    ['Cantor(a) 3', singer3Input.value]
+                ];
+                
+                // Adicionar tabela da equipe
+                doc.autoTable({
+                    startY: teamNameInput.value ? 40 : 30,
+                    head: [teamData[0]],
+                    body: teamData.slice(1),
+                    theme: 'grid',
+                    headStyles: { fillColor: [74, 111, 165], textColor: [255, 255, 255] },
+                    alternateRowStyles: { fillColor: [240, 240, 240] },
+                    margin: { left: 20, right: 20 }
+                });
+                
+                // Posição após a tabela
+                let finalY = doc.lastAutoTable.finalY + 15;
+                
+                // Adicionar informações das datas
+                doc.setFontSize(16);
+                doc.setTextColor(74, 111, 165);
+                doc.text('Datas e Horários', 20, finalY);
+                
+                finalY += 10;
+                
+                // Data do ensaio
+                doc.setFontSize(12);
+                doc.setTextColor(0, 0, 0);
+                doc.text(`Ensaio: ${rehearsalDayInput.value} às ${rehearsalTimeInput.value}`, 20, finalY);
+                finalY += 8;
+                
+                // Data do culto principal
+                const cultDate = parseDateWithoutTimezone(cultDateInput.value);
+                const cultDateFormatted = formatDate(cultDate);
+                
+                doc.text(`Data Principal: ${cultDateFormatted}`, 20, finalY);
+                finalY += 8;
+                
+                // Datas dos cultos adicionais
+                cultDatesFields.forEach(field => {
+                    const fieldElement = document.getElementById(field.id);
+                    const date = parseDateWithoutTimezone(fieldElement.value);
+                    const formattedDate = formatDate(date);
+                    
+                    doc.text(`${field.label}: ${formattedDate}`, 20, finalY);
+                    finalY += 8;
+                });
+                
+                finalY += 15;
+                
+                // Adicionar rodapé com regras
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                doc.text('Regras:', 20, finalY);
+                finalY += 6;
+                
+                if (rehearsalDayInput.value === 'terça' && rehearsalTimeInput.value === '19:00') {
+                    doc.text('Quem ensaia na terça às 19h toca sexta e domingo de manhã', 20, finalY);
+                } else {
+                    doc.text('Quem ensaia no sábado às 16h toca domingo à tarde e noite e na quarta à noite', 20, finalY);
+                }
+                
+                // Salvar o PDF
+                const fileName = `equipe-louvor-${cultDateFormatted.replace(/\//g, '-')}.pdf`;
+                doc.save(fileName);
+            }
+            
+            // Função para exportar todas as equipes
+            function exportAllTeamsToPDF() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                const filterMonth = monthFilter.value === 'all' ? null : parseInt(monthFilter.value);
+                let filteredTeams = savedTeams;
+                
+                if (filterMonth !== null) {
+                    filteredTeams = savedTeams.filter(team => team.cultMonth === filterMonth);
+                    const monthName = getMonthName(filterMonth);
+                    doc.setFontSize(20);
+                    doc.setTextColor(74, 111, 165);
+                    doc.text(`Equipes de Louvor - ${monthName}`, 105, 20, { align: 'center' });
+                } else {
+                    doc.setFontSize(20);
+                    doc.setTextColor(74, 111, 165);
+                    doc.text('Todas as Equipes de Louvor', 105, 20, { align: 'center' });
+                }
+                
+                let finalY = 30;
+                
+                // Ordenar por data
+                filteredTeams.sort((a, b) => new Date(a.cultDate) - new Date(b.cultDate));
+                
+                // Adicionar cada equipe
+                filteredTeams.forEach((team, index) => {
+                    const cultDate = parseDateWithoutTimezone(team.data.cultDate);
+                    const formattedDate = formatDate(cultDate);
+                    
+                    // Adicionar cabeçalho da equipe
+                    if (finalY > 250) {
+                        doc.addPage();
+                        finalY = 20;
+                    }
+                    
+                    doc.setFontSize(14);
+                    doc.setTextColor(74, 111, 165);
+                    doc.text(`${team.name} - ${formattedDate}`, 20, finalY);
+                    finalY += 8;
+                    
+                    // Adicionar membros
+                    doc.setFontSize(10);
+                    doc.setTextColor(0, 0, 0);
+                    
+                    const members = [
+                        `Líder: ${team.data.leader}`,
+                        `Guitarrista: ${team.data.guitarist}`,
+                        `Violonista: ${team.data.violinist}`,
+                        `Tecladista: ${team.data.keyboardist}`,
+                        `Baixista: ${team.data.bassist}`,
+                        `Baterista: ${team.data.drummer}`,
+                        `Cantores: ${team.data.singer1}, ${team.data.singer2}, ${team.data.singer3}`,
+                        `Ensaio: ${team.data.rehearsalDay} ${team.data.rehearsalTime}`
+                    ];
+                    
+                    members.forEach(member => {
+                        doc.text(member, 20, finalY);
+                        finalY += 5;
+                    });
+                    
+                    // Adicionar datas dos cultos
+                    doc.text('Cultos:', 20, finalY);
+                    finalY += 5;
+                    
+                    if (team.data.cultDates) {
+                        Object.values(team.data.cultDates).forEach(cultDate => {
+                            const date = parseDateWithoutTimezone(cultDate.date);
+                            const formattedCultDate = formatDate(date);
+                            doc.text(`• ${cultDate.label}: ${formattedCultDate}`, 25, finalY);
+                            finalY += 5;
+                        });
+                    }
+                    
+                    finalY += 10;
+                });
+                
+                // Salvar PDF
+                const fileName = filterMonth !== null ? 
+                    `equipes-louvor-${getMonthName(filterMonth).toLowerCase()}.pdf` : 
+                    'todas-equipes-louvor.pdf';
+                
+                doc.save(fileName);
+            }
+            
+            // Configurar validação do horário baseado no dia selecionado
+            rehearsalDayInput.addEventListener('change', function() {
+                if (rehearsalDayInput.value === 'terça') {
+                    // Para terça, mostrar apenas 19:00
+                    rehearsalTimeInput.innerHTML = `
+                        <option value="">Selecione o horário</option>
+                        <option value="19:00">19:00 (para terça)</option>
+                    `;
+                } else if (rehearsalDayInput.value === 'sábado') {
+                    // Para sábado, mostrar apenas 16:00
+                    rehearsalTimeInput.innerHTML = `
+                        <option value="">Selecione o horário</option>
+                        <option value="16:00">16:00 (para sábado)</option>
+                    `;
+                } else {
+                    // Reset para ambos
+                    rehearsalTimeInput.innerHTML = `
+                        <option value="">Selecione o horário</option>
+                        <option value="19:00">19:00 (para terça)</option>
+                        <option value="16:00">16:00 (para sábado)</option>
+                    `;
+                }
+                
+                // Atualizar campos de datas dos cultos
+                updateCultDatesFields();
+            });
+            
+            // Configurar filtro de mês
+            monthFilter.addEventListener('change', loadTeamsList);
+            
+            // Carregar equipes ao iniciar
+            loadTeamsList();
+            
+            // Verificar se há parâmetro de compartilhamento na URL
+            checkForShareParameter();
+            
+            // Funções auxiliares globais (disponíveis para onclick)
+            window.exportTeamToPDF = function(teamId) {
+                const team = savedTeams.find(t => t.id == teamId);
+                if (!team) return;
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Configurações iniciais
+                doc.setFontSize(20);
+                doc.setTextColor(74, 111, 165);
+                doc.text('Equipe de Louvor', 105, 20, { align: 'center' });
+                
+                doc.setFontSize(14);
+                doc.setTextColor(100, 100, 100);
+                doc.text(team.name, 105, 30, { align: 'center' });
+                
+                doc.setFontSize(12);
+                doc.setTextColor(100, 100, 100);
+                
+                // Informações da equipe
+                const teamData = [
+                    ['Função', 'Nome'],
+                    ['Líder da Equipe', team.data.leader],
+                    ['Guitarrista', team.data.guitarist],
+                    ['Violonista', team.data.violinist],
+                    ['Tecladista', team.data.keyboardist],
+                    ['Baixista', team.data.bassist],
+                    ['Baterista', team.data.drummer],
+                    ['Cantor(a) 1', team.data.singer1],
+                    ['Cantor(a) 2', team.data.singer2],
+                    ['Cantor(a) 3', team.data.singer3]
+                ];
+                
+                // Adicionar tabela da equipe
+                doc.autoTable({
+                    startY: 40,
+                    head: [teamData[0]],
+                    body: teamData.slice(1),
+                    theme: 'grid',
+                    headStyles: { fillColor: [74, 111, 165], textColor: [255, 255, 255] },
+                    alternateRowStyles: { fillColor: [240, 240, 240] },
+                    margin: { left: 20, right: 20 }
+                });
+                
+                // Posição após a tabela
+                let finalY = doc.lastAutoTable.finalY + 15;
+                
+                // Adicionar informações das datas
+                doc.setFontSize(16);
+                doc.setTextColor(74, 111, 165);
+                doc.text('Datas e Horários', 20, finalY);
+                
+                finalY += 10;
+                
+                // Data do ensaio
+                doc.setFontSize(12);
+                doc.setTextColor(0, 0, 0);
+                doc.text(`Ensaio: ${team.data.rehearsalDay} às ${team.data.rehearsalTime}`, 20, finalY);
+                finalY += 8;
+                
+                // Data do culto principal
+                const cultDate = parseDateWithoutTimezone(team.data.cultDate);
+                const cultDateFormatted = formatDate(cultDate);
+                
+                doc.text(`Data Principal: ${cultDateFormatted}`, 20, finalY);
+                finalY += 8;
+                
+                // Datas dos cultos adicionais
+                if (team.data.cultDates) {
+                    Object.values(team.data.cultDates).forEach(cultDate => {
+                        const date = parseDateWithoutTimezone(cultDate.date);
+                        const formattedDate = formatDate(date);
+                        
+                        doc.text(`${cultDate.label}: ${formattedDate}`, 20, finalY);
+                        finalY += 8;
+                    });
+                }
+                
+                finalY += 15;
+                
+                // Adicionar rodapé com regras
+                doc.setFontSize(10);
+                doc.setTextColor(100, 100, 100);
+                doc.text('Regras:', 20, finalY);
+                finalY += 6;
+                
+                if (team.data.rehearsalDay === 'terça' && team.data.rehearsalTime === '19:00') {
+                    doc.text('Quem ensaia na terça às 19h toca sexta e domingo de manhã', 20, finalY);
+                } else {
+                    doc.text('Quem ensaia no sábado às 16h toca domingo à tarde e noite e na quarta à noite', 20, finalY);
+                }
+                
+                // Salvar o PDF
+                const fileName = `equipe-louvor-${team.name.replace(/\s+/g, '-').toLowerCase()}.pdf`;
+                doc.save(fileName);
+            };
+            
+            window.loadTeam = function(teamId) {
+                const team = savedTeams.find(t => t.id == teamId);
+                if (!team) return;
+                
+                // Preencher formulário com dados da equipe
+                teamNameInput.value = team.name;
+                leaderInput.value = team.data.leader;
+                guitaristInput.value = team.data.guitarist;
+                violinistInput.value = team.data.violinist;
+                keyboardistInput.value = team.data.keyboardist;
+                bassistInput.value = team.data.bassist;
+                drummerInput.value = team.data.drummer;
+                singer1Input.value = team.data.singer1;
+                singer2Input.value = team.data.singer2;
+                singer3Input.value = team.data.singer3;
+                rehearsalDayInput.value = team.data.rehearsalDay;
+                rehearsalTimeInput.value = team.data.rehearsalTime;
+                cultDateInput.value = team.data.cultDate;
+                
+                // Atualizar campos de datas dos cultos
+                updateCultDatesFields();
+                
+                // Preencher datas dos cultos
+                if (team.data.cultDates) {
+                    Object.entries(team.data.cultDates).forEach(([type, cultDate]) => {
+                        const fieldId = `cultDate_${type}`;
+                        const fieldElement = document.getElementById(fieldId);
+                        if (fieldElement) {
+                            fieldElement.value = cultDate.date;
+                        }
+                    });
+                }
+                
+                // Atualizar visualização
+                createTeamPreview();
+                createDatesPreview();
+                
+                // Ir para a aba de criação
+                document.querySelector('[data-tab="create"]').click();
+                
+                // Mostrar mensagem
+                alert('Equipe carregada para edição!');
+            };
+            
+            window.deleteTeam = function(teamId) {
+                if (confirm('Tem certeza que deseja excluir esta equipe?')) {
+                    savedTeams = savedTeams.filter(t => t.id != teamId);
+                    localStorage.setItem('worshipTeams', JSON.stringify(savedTeams));
+                    loadTeamsList();
+                    alert('Equipe excluída com sucesso!');
+                }
+            };
+            
+            // Funções auxiliares
+            function formatDate(date) {
+                const day = String(date.getDate()).padStart(2, '0');
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const year = date.getFullYear();
+                return `${day}/${month}/${year}`;
+            }
+            
+            function formatDateForInput(date) {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            }
+            
+            function getMonthName(monthIndex) {
+                const months = [
+                    'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'
+                ];
+                return months[monthIndex];
+            }
+            
+            // Função para verificar parâmetro de compartilhamento na URL
+            function checkForShareParameter() {
+                const urlParams = new URLSearchParams(window.location.search);
+                const shareParam = urlParams.get('share');
+                
+                if (shareParam) {
+                    try {
+                        // Decodificar dados
+                        const decodedData = JSON.parse(atob(shareParam));
+                        
+                        // Verificar se o link ainda é válido
+                        const expirationDate = new Date(decodedData.expires);
+                        if (new Date() > expirationDate) {
+                            alert('Este link de compartilhamento expirou!');
+                            return;
+                        }
+                        
+                        // Criar visualização das equipes compartilhadas
+                        createShareView(decodedData);
+                        
+                    } catch (error) {
+                        console.error('Erro ao decodificar dados de compartilhamento:', error);
+                        alert('Link de compartilhamento inválido!');
+                    }
+                }
+            }
+            
+            // Função para criar visualização de compartilhamento
+            function createShareView(shareData) {
+                // Criar uma página especial para visualização
+                document.body.innerHTML = `
+                    <div class="container">
+                        <header>
+                            <h1><i class="fas fa-music"></i> Equipes de Louvor - ${shareData.monthName}</h1>
+                            <p>Equipes compartilhadas - Acesso apenas para visualização</p>
+                        </header>
+                        
+                        <div class="teams-section">
+                            <h2><i class="fas fa-calendar-alt"></i> Equipes do Mês de ${shareData.monthName}</h2>
+                            <p style="margin-bottom: 20px;">Estas equipes foram compartilhadas para o grupo de louvor.</p>
+                            
+                            <div id="sharedTeamsList"></div>
+                            
+                            <div style="text-align: center; margin-top: 30px;">
+                                <button class="btn btn-export" onclick="window.print()">
+                                    <i class="fas fa-print"></i> Imprimir
+                                </button>
+                                <button class="btn" onclick="location.href='./'">
+                                    <i class="fas fa-home"></i> Voltar ao Sistema
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <footer>
+                            <p>Equipes compartilhadas em ${formatDate(new Date(shareData.generatedDate))} | Link válido até ${formatDate(new Date(shareData.expires))}</p>
+                        </footer>
+                    </div>
+                `;
+                
+                // Adicionar estilos inline para impressão
+                const style = document.createElement('style');
+                style.textContent = `
+                    @media print {
+                        button { display: none !important; }
+                        footer { display: block !important; }
+                    }
+                `;
+                document.head.appendChild(style);
+                
+                // Renderizar as equipes
+                const sharedTeamsList = document.getElementById('sharedTeamsList');
+                let teamsHTML = '<div class="teams-list">';
+                
+                shareData.teams.forEach(team => {
+                    const cultDate = parseDateWithoutTimezone(team.data.cultDate);
+                    const formattedDate = formatDate(cultDate);
+                    
+                    teamsHTML += `
+                        <div class="team-card">
+                            <div class="team-card-header">
+                                <div class="team-card-title">${team.name}</div>
+                                <div class="team-card-date">${formattedDate}</div>
+                            </div>
+                            
+                            <div class="team-card-members">
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Líder:</span>
+                                    <span class="team-card-name">${team.data.leader}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Guitarrista:</span>
+                                    <span class="team-card-name">${team.data.guitarist}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Violonista:</span>
+                                    <span class="team-card-name">${team.data.violinist}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Tecladista:</span>
+                                    <span class="team-card-name">${team.data.keyboardist}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Baixista:</span>
+                                    <span class="team-card-name">${team.data.bassist}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Baterista:</span>
+                                    <span class="team-card-name">${team.data.drummer}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Cantores:</span>
+                                    <span class="team-card-name">${team.data.singer1}, ${team.data.singer2}, ${team.data.singer3}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Ensaio:</span>
+                                    <span class="team-card-name">${team.data.rehearsalDay} ${team.data.rehearsalTime}</span>
+                                </div>
+                                <div class="team-card-member">
+                                    <span class="team-card-role">Data Principal:</span>
+                                    <span class="team-card-name">${formattedDate}</span>
+                                </div>
+                            </div>
+                            
+                            <div class="team-card-actions">
+                                <button class="action-btn pdf" onclick="exportSharedTeamToPDF('${team.id}', ${JSON.stringify(team).replace(/'/g, "\\'")})">
+                                    <i class="fas fa-file-pdf"></i> Baixar PDF
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                teamsHTML += '</div>';
+                sharedTeamsList.innerHTML = teamsHTML;
+                
+                // Adicionar função global para exportar equipes compartilhadas
+                window.exportSharedTeamToPDF = function(teamId, teamData) {
+                    const team = typeof teamData === 'string' ? JSON.parse(teamData) : teamData;
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    
+                    // Configurações iniciais
+                    doc.setFontSize(20);
+                    doc.setTextColor(74, 111, 165);
+                    doc.text('Equipe de Louvor', 105, 20, { align: 'center' });
+                    
+                    doc.setFontSize(14);
+                    doc.setTextColor(100, 100, 100);
+                    doc.text(team.name, 105, 30, { align: 'center' });
+                    
+                    doc.setFontSize(12);
+                    doc.setTextColor(100, 100, 100);
+                    
+                    // Informações da equipe
+                    const teamDataArray = [
+                        ['Função', 'Nome'],
+                        ['Líder da Equipe', team.data.leader],
+                        ['Guitarrista', team.data.guitarist],
+                        ['Violonista', team.data.violinist],
+                        ['Tecladista', team.data.keyboardist],
+                        ['Baixista', team.data.bassist],
+                        ['Baterista', team.data.drummer],
+                        ['Cantor(a) 1', team.data.singer1],
+                        ['Cantor(a) 2', team.data.singer2],
+                        ['Cantor(a) 3', team.data.singer3]
+                    ];
+                    
+                    // Adicionar tabela da equipe
+                    doc.autoTable({
+                        startY: 40,
+                        head: [teamDataArray[0]],
+                        body: teamDataArray.slice(1),
+                        theme: 'grid',
+                        headStyles: { fillColor: [74, 111, 165], textColor: [255, 255, 255] },
+                        alternateRowStyles: { fillColor: [240, 240, 240] },
+                        margin: { left: 20, right: 20 }
+                    });
+                    
+                    // Posição após a tabela
+                    let finalY = doc.lastAutoTable.finalY + 15;
+                    
+                    // Adicionar informações das datas
+                    doc.setFontSize(16);
+                    doc.setTextColor(74, 111, 165);
+                    doc.text('Datas e Horários', 20, finalY);
+                    
+                    finalY += 10;
+                    
+                    // Data do ensaio
+                    doc.setFontSize(12);
+                    doc.setTextColor(0, 0, 0);
+                    doc.text(`Ensaio: ${team.data.rehearsalDay} às ${team.data.rehearsalTime}`, 20, finalY);
+                    finalY += 8;
+                    
+                    // Data do culto principal
+                    const cultDate = parseDateWithoutTimezone(team.data.cultDate);
+                    const cultDateFormatted = formatDate(cultDate);
+                    
+                    doc.text(`Data Principal: ${cultDateFormatted}`, 20, finalY);
+                    finalY += 8;
+                    
+                    // Datas dos cultos adicionais
+                    if (team.data.cultDates) {
+                        Object.values(team.data.cultDates).forEach(cultDate => {
+                            const date = parseDateWithoutTimezone(cultDate.date);
+                            const formattedDate = formatDate(date);
+                            
+                            doc.text(`${cultDate.label}: ${formattedDate}`, 20, finalY);
+                            finalY += 8;
+                        });
+                    }
+                    
+                    finalY += 15;
+                    
+                    // Adicionar rodapé com regras
+                    doc.setFontSize(10);
+                    doc.setTextColor(100, 100, 100);
+                    doc.text('Regras:', 20, finalY);
+                    finalY += 6;
+                    
+                    if (team.data.rehearsalDay === 'terça' && team.data.rehearsalTime === '19:00') {
+                        doc.text('Quem ensaia na terça às 19h toca sexta e domingo de manhã', 20, finalY);
+                    } else {
+                        doc.text('Quem ensaia no sábado às 16h toca domingo à tarde e noite e na quarta à noite', 20, finalY);
+                    }
+                    
+                    // Salvar o PDF
+                    const fileName = `equipe-louvor-${team.name.replace(/\s+/g, '-').toLowerCase()}.pdf`;
+                    doc.save(fileName);
+                };
+            }
+        });
+    </script>
+</body>
+</html>
